@@ -1,0 +1,128 @@
+@{
+    ViewData["Title"] = "Analyze My Team";
+}
+
+<!-- Loading Overlay -->
+<div id="loadingOverlay" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.8); z-index: 9999; justify-content: center; align-items: center; flex-direction: column;">
+    <div class="spinner-border text-light" role="status" style="width: 4rem; height: 4rem;">
+        <span class="visually-hidden">Loading...</span>
+    </div>
+    <h3 class="text-white mt-4">Analyzing Your Team...</h3>
+    <p class="text-white-50">Fetching data from top 100 FPL managers</p>
+    <p class="text-white-50">This may take 1-2 minutes</p>
+    <div class="progress mt-3" style="width: 300px; height: 30px;">
+        <div id="progressBar" class="progress-bar progress-bar-striped progress-bar-animated bg-success" role="progressbar" style="width: 0%"></div>
+    </div>
+    <p class="text-white mt-2"><small id="progressText">Starting analysis...</small></p>
+</div>
+
+<div class="container">
+    <h1 class="display-4 text-center mb-4">Analyze Your FPL Team</h1>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-lg">
+                <div class="card-body p-5">
+                    <h4 class="card-title mb-4">Enter Your Team ID</h4>
+
+                    <form asp-action="AnalyzeMyTeam" method="post">
+                        <div class="mb-4">
+                            <label for="teamId" class="form-label">Team ID</label>
+                            <input type="number"
+                                   class="form-control form-control-lg"
+                                   id="teamId"
+                                   name="teamId"
+                                   placeholder="e.g., 123456"
+                                   required
+                                   min="1">
+                            <div class="form-text">
+                                You can find your team ID in the URL when viewing your team on the FPL website:<br>
+                                <code>https://fantasy.premierleague.com/entry/<strong>YOUR-TEAM-ID</strong>/event/10</code>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                Analyze My Team
+                            </button>
+                        </div>
+                    </form>
+
+                    <hr class="my-4">
+
+                    <div class="alert alert-info mb-0">
+                        <h6 class="alert-heading">What you'll get:</h6>
+                        <ul class="mb-0">
+                            <li><strong>Squad Analysis:</strong> See how your players compare to what top 100 managers own</li>
+                            <li><strong>Lineup Recommendations:</strong> Suggested starting 11 based on top manager preferences</li>
+                            <li><strong>Buy Recommendations:</strong> Players highly owned by elite managers that you don't have</li>
+                            <li><strong>Sell Recommendations:</strong> Players in your squad with low top manager ownership</li>
+                        </ul>
+                        <p class="mt-3 mb-0"><small><strong>Note:</strong> Analysis takes 1-2 minutes as it fetches data from 100 top managers.</small></p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-4 text-center">
+                <a asp-action="Index" class="btn btn-outline-secondary">Back to Home</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.querySelector('form').addEventListener('submit', function(e) {
+        // Show loading overlay
+        const overlay = document.getElementById('loadingOverlay');
+        overlay.style.display = 'flex';
+
+        // Simulate progress updates
+        const progressBar = document.getElementById('progressBar');
+        const progressText = document.getElementById('progressText');
+        let progress = 0;
+
+        const messages = [
+            'Fetching bootstrap data...',
+            'Loading top 100 managers...',
+            'Analyzing team 10/100...',
+            'Analyzing team 20/100...',
+            'Analyzing team 30/100...',
+            'Analyzing team 40/100...',
+            'Analyzing team 50/100...',
+            'Analyzing team 60/100...',
+            'Analyzing team 70/100...',
+            'Analyzing team 80/100...',
+            'Analyzing team 90/100...',
+            'Analyzing team 100/100...',
+            'Fetching fixture data...',
+            'Calculating recommendations...',
+            'Finalizing analysis...'
+        ];
+
+        let messageIndex = 0;
+
+        const interval = setInterval(function() {
+            progress += 100 / messages.length;
+            if (progress > 100) progress = 100;
+
+            progressBar.style.width = progress + '%';
+
+            if (messageIndex < messages.length) {
+                progressText.textContent = messages[messageIndex];
+                messageIndex++;
+            }
+
+            if (progress >= 100) {
+                clearInterval(interval);
+            }
+        }, 8000); // Update every 8 seconds (120 seconds / 15 messages)
+    });
+</script>

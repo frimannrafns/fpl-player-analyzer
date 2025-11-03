@@ -1,0 +1,275 @@
+@model FPLAnalyzer.Models.PersonalTeamAnalysis
+
+@{
+    ViewData["Title"] = "My Team Analysis";
+}
+
+<div class="container">
+    <h1 class="mb-4">Personal Team Analysis</h1>
+
+    <div class="mb-3">
+        <a asp-action="MyTeam" class="btn btn-secondary">Analyze Another Team</a>
+    </div>
+
+    <!-- Recommended Lineup Section -->
+    <div class="card mb-4">
+        <div class="card-header bg-success text-white">
+            <h3 class="mb-0">Recommended Starting Lineup (Based on Top 100 Managers)</h3>
+        </div>
+        <div class="card-body">
+            <p class="text-muted">These are your best 11 players based on top manager ownership, upcoming fixture difficulty, and form. ★ symbols indicate easier fixtures.</p>
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Position</th>
+                            <th>Player</th>
+                            <th>Team</th>
+                            <th>Points</th>
+                            <th>Form</th>
+                            <th>Price</th>
+                            <th>Next 3 Fixtures</th>
+                            <th>Top 100 Ownership</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var player in Model.RecommendedLineup.OrderBy(p => p.Position == "GK" ? 1 : p.Position == "DEF" ? 2 : p.Position == "MID" ? 3 : 4))
+                        {
+                            <tr class="@(player.InCurrentLineup ? "" : "table-warning")">
+                                <td><strong>@player.Position</strong></td>
+                                <td>
+                                    @player.PlayerName
+                                    @if (!player.InCurrentLineup)
+                                    {
+                                        <span class="badge bg-warning text-dark">Not in your current lineup</span>
+                                    }
+                                </td>
+                                <td>@player.TeamName</td>
+                                <td>@player.TotalPoints</td>
+                                <td>@player.Form.ToString("F1")</td>
+                                <td>£@player.Price.ToString("F1")</td>
+                                <td>
+                                    @if (player.UpcomingFixtures.Any())
+                                    {
+                                        <small>
+                                            @foreach (var fixture in player.UpcomingFixtures)
+                                            {
+                                                <div>@fixture</div>
+                                            }
+                                        </small>
+                                    }
+                                    else
+                                    {
+                                        <small class="text-muted">No fixtures</small>
+                                    }
+                                </td>
+                                <td>
+                                    <span class="badge @(player.TopManagerOwnership >= 50 ? "bg-danger" : player.TopManagerOwnership >= 30 ? "bg-success" : "bg-info")">
+                                        @player.PickedByTopManagers/100 (@player.TopManagerOwnership.ToString("F0")%)
+                                    </span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Buy Recommendations Section -->
+    @if (Model.BuyRecommendations.Any())
+    {
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h3 class="mb-0">Buy Recommendations</h3>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">Players highly owned by top 100 managers that you don't have. Prioritized by ownership and upcoming fixture difficulty.</p>
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Player</th>
+                                <th>Team</th>
+                                <th>Points</th>
+                                <th>Form</th>
+                                <th>Price</th>
+                                <th>Next 3 Fixtures</th>
+                                <th>Top 100 Ownership</th>
+                                <th>Recommendation</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var player in Model.BuyRecommendations)
+                            {
+                                <tr>
+                                    <td><strong>@player.PlayerName</strong></td>
+                                    <td>@player.TeamName</td>
+                                    <td>@player.TotalPoints</td>
+                                    <td>@player.Form.ToString("F1")</td>
+                                    <td>£@player.Price.ToString("F1")</td>
+                                    <td>
+                                        @if (player.UpcomingFixtures.Any())
+                                        {
+                                            <small>
+                                                @foreach (var fixture in player.UpcomingFixtures)
+                                                {
+                                                    <div>@fixture</div>
+                                                }
+                                            </small>
+                                        }
+                                        else
+                                        {
+                                            <small class="text-muted">No fixtures</small>
+                                        }
+                                    </td>
+                                    <td>
+                                        <span class="badge @(player.OwnershipPercentage >= 50 ? "bg-danger" : "bg-success")">
+                                            @player.PickedByTopManagers/100 (@player.OwnershipPercentage.ToString("F0")%)
+                                        </span>
+                                    </td>
+                                    <td>@player.Recommendation</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Sell Recommendations Section -->
+    @if (Model.SellRecommendations.Any())
+    {
+        <div class="card mb-4">
+            <div class="card-header bg-warning text-dark">
+                <h3 class="mb-0">Sell Recommendations</h3>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">Players in your squad with low ownership among top 100 managers</p>
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Position</th>
+                                <th>Player</th>
+                                <th>Team</th>
+                                <th>Points</th>
+                                <th>Form</th>
+                                <th>Price</th>
+                                <th>Top 100 Ownership</th>
+                                <th>Recommendation</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var player in Model.SellRecommendations)
+                            {
+                                <tr>
+                                    <td><strong>@player.Position</strong></td>
+                                    <td>@player.PlayerName</td>
+                                    <td>@player.TeamName</td>
+                                    <td>@player.TotalPoints</td>
+                                    <td>@player.Form.ToString("F1")</td>
+                                    <td>£@player.Price.ToString("F1")</td>
+                                    <td>
+                                        <span class="badge bg-secondary">
+                                            @player.PickedByTopManagers/100 (@player.TopManagerOwnership.ToString("F0")%)
+                                        </span>
+                                    </td>
+                                    <td>@player.Recommendation</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Full Squad Section -->
+    <div class="card mb-4">
+        <div class="card-header bg-secondary text-white">
+            <h3 class="mb-0">Your Complete Squad</h3>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Position</th>
+                            <th>Player</th>
+                            <th>Team</th>
+                            <th>Points</th>
+                            <th>Form</th>
+                            <th>Price</th>
+                            <th>Next 3 Fixtures</th>
+                            <th>Top 100 Ownership</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var player in Model.Squad.OrderBy(p => p.Position == "GK" ? 1 : p.Position == "DEF" ? 2 : p.Position == "MID" ? 3 : 4).ThenByDescending(p => p.PickedByTopManagers))
+                        {
+                            <tr class="@(player.RecommendStart ? "table-success" : "")">
+                                <td><strong>@player.Position</strong></td>
+                                <td>@player.PlayerName</td>
+                                <td>@player.TeamName</td>
+                                <td>@player.TotalPoints</td>
+                                <td>@player.Form.ToString("F1")</td>
+                                <td>£@player.Price.ToString("F1")</td>
+                                <td>
+                                    @if (player.UpcomingFixtures.Any())
+                                    {
+                                        <small>
+                                            @foreach (var fixture in player.UpcomingFixtures)
+                                            {
+                                                <div>@fixture</div>
+                                            }
+                                        </small>
+                                    }
+                                    else
+                                    {
+                                        <small class="text-muted">No fixtures</small>
+                                    }
+                                </td>
+                                <td>
+                                    <span class="badge @(player.TopManagerOwnership >= 50 ? "bg-danger" : player.TopManagerOwnership >= 30 ? "bg-success" : player.TopManagerOwnership >= 15 ? "bg-info" : "bg-secondary")">
+                                        @player.PickedByTopManagers/100 (@player.TopManagerOwnership.ToString("F0")%)
+                                    </span>
+                                </td>
+                                <td>
+                                    @if (player.RecommendStart)
+                                    {
+                                        <span class="badge bg-success">Recommended Start</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">Bench</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <h5>Legend:</h5>
+            <div class="row">
+                <div class="col-md-6">
+                    <p><span class="badge bg-danger">50%+</span> Essential player</p>
+                    <p><span class="badge bg-success">30-49%</span> Highly owned</p>
+                    <p><span class="badge bg-info">15-29%</span> Moderately owned</p>
+                    <p><span class="badge bg-secondary">&lt;15%</span> Low ownership</p>
+                </div>
+                <div class="col-md-6">
+                    <p><span class="badge bg-success">Recommended Start</span> Should be in your starting 11</p>
+                    <p><span class="badge bg-warning text-dark">Not in current lineup</span> Consider starting this player</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

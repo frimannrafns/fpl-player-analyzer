@@ -1,0 +1,111 @@
+@{
+    ViewData["Title"] = "FPL Player Analyzer";
+}
+
+<!-- Loading Overlay -->
+<div id="loadingOverlay" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.8); z-index: 9999; justify-content: center; align-items: center; flex-direction: column;">
+    <div class="spinner-border text-light" role="status" style="width: 4rem; height: 4rem;">
+        <span class="visually-hidden">Loading...</span>
+    </div>
+    <h3 class="text-white mt-4">Analyzing Top 100 Managers...</h3>
+    <p class="text-white-50">Fetching team data from elite managers</p>
+    <p class="text-white-50">This may take 1-2 minutes</p>
+    <div class="progress mt-3" style="width: 300px; height: 30px;">
+        <div id="progressBar" class="progress-bar progress-bar-striped progress-bar-animated bg-primary" role="progressbar" style="width: 0%"></div>
+    </div>
+    <p class="text-white mt-2"><small id="progressText">Starting analysis...</small></p>
+</div>
+
+<div class="text-center">
+    <h1 class="display-4">Fantasy Premier League Player Analyzer</h1>
+    <p class="lead">Analyze the top 100 FPL managers to get player buy/sell recommendations</p>
+
+    <div class="mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-5 mb-3">
+                <div class="card h-100 shadow">
+                    <div class="card-body">
+                        <h3 class="card-title">Analyze Top 100</h3>
+                        <p class="card-text">See what players the elite managers are picking</p>
+                        <a id="analyzeButton" asp-action="Analyze" class="btn btn-primary btn-lg w-100">
+                            Start Analysis
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-5 mb-3">
+                <div class="card h-100 shadow border-success">
+                    <div class="card-body">
+                        <h3 class="card-title text-success">Analyze My Team</h3>
+                        <p class="card-text">Get personalized recommendations for your team</p>
+                        <a asp-action="MyTeam" class="btn btn-success btn-lg w-100">
+                            Analyze My Team
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <div class="alert alert-info" role="alert">
+            <h5>How it works:</h5>
+            <ul class="text-start">
+                <li>Fetches the top 100 managers from Fantasy Premier League</li>
+                <li>Analyzes which players they have in their teams</li>
+                <li>Provides buy recommendations for highly owned players among elite managers</li>
+                <li>Identifies sell candidates that are popular overall but not among top managers</li>
+            </ul>
+            <p class="mb-0"><strong>Note:</strong> Analysis may take 1-2 minutes as it fetches data from 100 teams.</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('analyzeButton').addEventListener('click', function(e) {
+        // Show loading overlay
+        const overlay = document.getElementById('loadingOverlay');
+        overlay.style.display = 'flex';
+
+        // Simulate progress updates
+        const progressBar = document.getElementById('progressBar');
+        const progressText = document.getElementById('progressText');
+        let progress = 0;
+
+        const messages = [
+            'Fetching bootstrap data...',
+            'Loading top 100 managers...',
+            'Analyzing team 10/100...',
+            'Analyzing team 20/100...',
+            'Analyzing team 30/100...',
+            'Analyzing team 40/100...',
+            'Analyzing team 50/100...',
+            'Analyzing team 60/100...',
+            'Analyzing team 70/100...',
+            'Analyzing team 80/100...',
+            'Analyzing team 90/100...',
+            'Analyzing team 100/100...',
+            'Calculating player ownership...',
+            'Generating recommendations...',
+            'Finalizing analysis...'
+        ];
+
+        let messageIndex = 0;
+
+        const interval = setInterval(function() {
+            progress += 100 / messages.length;
+            if (progress > 100) progress = 100;
+
+            progressBar.style.width = progress + '%';
+
+            if (messageIndex < messages.length) {
+                progressText.textContent = messages[messageIndex];
+                messageIndex++;
+            }
+
+            if (progress >= 100) {
+                clearInterval(interval);
+            }
+        }, 8000); // Update every 8 seconds (120 seconds / 15 messages)
+    });
+</script>
